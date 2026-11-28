@@ -55,3 +55,16 @@ Rose 说已经加了新曲，Claude 正在确认存放位置。确认后会在�
 （Claude 追加）
 
 - 2026-11-28 运行位置：Codex 的 Windows 沙箱不支持网络盘（Z: 上拒绝启动任何进程），所以 Codex 在本地镜像 `C:\Users\ClaudeVM2\bapu-codex`（从 Z: 仓库 clone，分支同上）里工作。第 1 节第 1 条在执行时改读作"只在该镜像内读写"。Claude 每个阶段结束后把 `codex/tempo-phase-v5` 分支 fetch 回 Z: 仓库，最终文件都落在 Z:。如果沙箱不允许写 `.git`，就不 commit，把改动留在工作区并在最终报告里说明，由 Claude 提交。
+- 2026-11-28 L7 素材已由 lead 建好并推送（分支 `claude/l7-collect`，commit `a1e2062`）：
+  `工作文件\test-songs\L7-01…L7-04`，4 首真人钢琴录音、都不在 MAESTRO：
+
+  | 编号 | 曲目 | 拍号 | 调号 | 演奏 | 全曲时长 | 许可 |
+  |---|---|---|---|---|---|---|
+  | L7-01 | 肖邦 圆舞曲 Op.64 No.1《小狗》 | 3/4 | D♭ 大调（5♭） | Olga Gurevich（Musopen 2014） | 1:47 | PD |
+  | L7-02 | 肖邦 圆舞曲 Op.64 No.3 | 3/4 | A♭ 大调（4♭） | Diana Hughes（Musopen） | 3:04 | CC0 |
+  | L7-03 | 肖邦 船歌 Op.60 | 12/8 | F♯ 大调（6♯） | Martha Argerich（1962，DG） | 8:06 | PD |
+  | L7-04 | 门德尔松 无词歌 Op.30 No.6 威尼斯船歌 | 6/8 | f♯ 小调（3♯） | Membeth（2011 自录） | 3:06 | CC0 |
+
+  格式照 L6：`audio.wav`（22 050 Hz 单声道 float32、截开头 75 秒）+ `meta.json`（含来源/许可/`ref_ts`/`ref_key_sharps`/`ref_bpm`/`ref_bpm_unit`/`ref_basis`）。来源与逐首说明见 `工作文件\test-songs\L7-来源.md`，采集笔记 `工作记录\lead-l7-collect.md`，复现脚本 `工作文件\bapu\build_l7_set.py`。
+
+  阶段 2 开始时先 `git fetch`（或从 Z: 仓库取 `claude/l7-collect`）把 `工作文件\test-songs\L7-*` 带进镜像；**L7 只做最终验证，不得用于调参**。若要补到 5–6 首，候选见 `L7-来源.md`「这次没采用的候选」。
