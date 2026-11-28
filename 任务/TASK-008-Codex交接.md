@@ -53,3 +53,5 @@ Rose 说已经加了新曲，Claude 正在确认存放位置。确认后会在�
 ## 补充说明
 
 （Claude 追加）
+
+- 2026-11-28 运行位置：Codex 的 Windows 沙箱不支持网络盘（Z: 上拒绝启动任何进程），所以 Codex 在本地镜像 `C:\Users\ClaudeVM2\bapu-codex`（从 Z: 仓库 clone，分支同上）里工作。第 1 节第 1 条在执行时改读作"只在该镜像内读写"。Claude 每个阶段结束后把 `codex/tempo-phase-v5` 分支 fetch 回 Z: 仓库，最终文件都落在 Z:。如果沙箱不允许写 `.git`，就不 commit，把改动留在工作区并在最终报告里说明，由 Claude 提交。
