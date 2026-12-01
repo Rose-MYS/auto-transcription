@@ -33,6 +33,14 @@ MODE = "auto"
 BEATS = "none"
 
 
+def _find_cache(caches: list, sid: str) -> Path | None:
+    """多个缓存目录时，取第一个含该曲 transcribed.mid 的目录。"""
+    for c in caches:
+        if (c / sid / "transcribed.mid").exists():
+            return c
+    return caches[0] if caches else None
+
+
 def process_song(song: Path, out: Path, cache: Path | None) -> dict:
     sid = song.name
     out.mkdir(parents=True, exist_ok=True)
@@ -194,7 +202,8 @@ def main():
     ap.add_argument("--songs", nargs="*", default=[], help="曲目编号前缀，如 L1 L2-03")
     ap.add_argument("--songs-dir", default=str(ROOT / "test-songs"))
     ap.add_argument("--out", default="")
-    ap.add_argument("--midi-cache", default="")
+    ap.add_argument("--midi-cache", nargs="*", default=[],
+                    help="复用转写 MIDI / beat_this 结果的旧 runs 目录，可给多个（按曲目逐个查找）")
     ap.add_argument("--mode", default="auto", choices=["auto", "piano", "melody"],
                     help="转写路线：auto 自动判断；piano 钢琴；melody 单旋律（长笛、小提琴、人声等）")
     ap.add_argument("--beats", default="none",
@@ -205,7 +214,7 @@ def main():
     BEATS = a.beats
     out = Path(a.out) if a.out else ROOT / "runs" / dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     out.mkdir(parents=True, exist_ok=True)
-    cache = Path(a.midi_cache) if a.midi_cache else None
+    caches = [Path(c) for c in a.midi_cache]
     audio_names = ("audio.mp3", "audio.flac", "audio.wav", "audio.ogg", "audio.oga", "audio.m4a")
     songs = sorted(p for p in Path(a.songs_dir).iterdir()
                    if p.is_dir() and any((p / f).exists() for f in audio_names))
@@ -215,7 +224,7 @@ def main():
     for s in songs:
         print(f"== {s.name}", flush=True)
         try:
-            r = process_song(s, out / s.name, cache)
+            r = process_song(s, out / s.name, _find_cache(caches, s.name))
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             r = {"song": s.name, "error": repr(e)}

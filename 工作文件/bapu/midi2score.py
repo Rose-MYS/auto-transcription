@@ -807,6 +807,148 @@ def refine_audio_beats(beats_ext, downbeats_ext, notes: np.ndarray):
     return beats, M_ext, ph_ext, compound, comp_ratio, ref_info
 
 
+# ---------------------------------------------------------------- v5：速度层级与强拍相位（TASK-008）
+V5_DB_WEIGHT = 0.8     # beat_this 强拍作为相位弱证据的权重
+V5_JUMP_COST = 5.0     # 中途重新对齐（相位跳变）的代价（z 分单位；L5/L6 上试过 3.0 与 5.0，5.0 跳变更少、命中相同）
+def _env_at(env: np.ndarray, t: np.ndarray) -> np.ndarray:
+    idx = np.clip(np.round(np.asarray(t) * FPS).astype(int), 0, len(env) - 1)
+    return env[idx]
+
+
+def normalize_beat_level(beats: np.ndarray, notes: np.ndarray):
+    """beat_this 在强拍不稳的曲子里，拍点会在曲中跳层级（一段 0.75 s、一段 1.5 s、一段 0.38 s）。
+    以“按时长加权的中位拍距”为准，把 2/3/4 倍拍距的段落插入中间拍，约 1/2 拍距的段落隔拍保留
+    （保留哪一组按音符起音强度选）。返回新拍点与说明。"""
+    b = np.asarray(beats, dtype=float)
+    if len(b) < 6:
+        return b, {"changed": False}
+    ibi = np.diff(b)
+    # 基准拍距：先把各拍距按八度折叠，求公共周期（加权圆均值），再取按时长加权的中位八度
+    lg = np.log2(np.maximum(ibi, 1e-3))
+    ang = 2 * np.pi * (lg % 1.0)
+    c = (np.angle(np.sum(ibi * np.exp(1j * ang))) / (2 * np.pi)) % 1.0
+    octv = np.round(lg - c)
+    order = np.argsort(octv)
+    cw = np.cumsum(ibi[order])
+    T = float(2.0 ** (c + octv[order][np.searchsorted(cw, cw[-1] / 2)]))
+    env = onset_envelope(notes)
+    # 1) 拍距过长：插入中间拍
+    out = [b[0]]
+    n_ins = 0
+    for i in range(len(ibi)):
+        k = int(round(ibi[i] / T))
+        if k >= 2 and abs(ibi[i] / T - k) < 0.35:
+            for j in range(1, k):
+                out.append(b[i] + j * ibi[i] / k)
+            n_ins += k - 1
+        out.append(b[i + 1])
+    b = np.array(out)
+    # 2) 拍距过短（≈T/2）：成段隔拍保留
+    ibi = np.diff(b)
+    short = ibi < 0.7 * T
+    keep = np.ones(len(b), dtype=bool)
+    n_del = 0
+    i = 0
+    while i < len(short):
+        if not short[i]:
+            i += 1
+            continue
+        j = i
+        while j < len(short) and short[j]:
+            j += 1
+        seg = np.arange(i, j + 1)              # 这一段里的拍点下标（含两端）
+        if len(seg) >= 3:
+            if i > 0:
+                # 段前有正常拍点：保留与它相距一整拍的那一组（段首拍点），保持连续
+                drop = seg[1::2]
+            else:
+                s0 = _env_at(env, b[seg[0::2]]).mean()
+                s1 = _env_at(env, b[seg[1::2]]).mean()
+                drop = seg[1::2] if s0 >= s1 else seg[0::2]
+            keep[drop] = False
+            n_del += len(drop)
+        i = j
+    b = b[keep]
+    return b, {"changed": bool(n_ins or n_del), "T": round(T, 3), "inserted": n_ins, "deleted": n_del}
+
+
+def half_tempo_evidence(beats: np.ndarray, notes: np.ndarray) -> dict:
+    """半速证据：一拍内起音簇的数量、音符起音包络在半拍与整拍滞后的自相关比。"""
+    ibi = float(np.median(np.diff(beats)))
+    on = np.unique(np.round(notes[:, 0], 2))
+    clusters = [on[0]] if len(on) else []
+    for t in on[1:]:
+        if t - clusters[-1] > 0.06:
+            clusters.append(t)
+    per_beat = len(clusters) / max(1.0, (beats[-1] - beats[0]) / ibi)
+    env = onset_envelope(notes)
+    env = env - env.mean()
+    ac = np.correlate(env, env, mode="full")[len(env) - 1:]
+    ac = ac / (ac[0] + 1e-9)
+    L = int(round(ibi * FPS))
+
+    def peak(lag):
+        lo, hi = max(1, int(lag * 0.9)), min(len(ac) - 1, int(lag * 1.1) + 1)
+        return float(ac[lo:hi].max()) if hi > lo else 0.0
+    return {"bpm": round(60.0 / ibi, 1), "onsets_per_beat": round(per_beat, 2),
+            "ac_half": round(peak(L / 2), 3), "ac_full": round(peak(L), 3)}
+
+
+def fix_half_tempo(beats: np.ndarray, notes: np.ndarray):
+    """TASK-008 B3：强拍退回音符判断的非复拍子慢曲，若同时满足
+    ① 速度 < 50；② 一拍内平均 ≥ 3 个起音簇；③ 起音包络在半拍滞后的周期性不弱于整拍的 0.8 倍
+    则把拍点加倍（插入中点）。不只看单一 bpm 阈值。"""
+    ev = half_tempo_evidence(beats, notes)
+    double = bool(ev["bpm"] < 50.0 and ev["onsets_per_beat"] >= 3.0 and ev["ac_half"] >= 0.8 * ev["ac_full"])
+    if double:
+        mids = (beats[:-1] + beats[1:]) / 2.0
+        beats = extend_beats(np.sort(np.concatenate([beats, mids])), notes)
+    ev["doubled"] = double
+    return beats, ev
+
+
+def downbeat_prox_feature(beats: np.ndarray, downbeats, nbeats: int, offset_beats: int = 0) -> np.ndarray:
+    """beat_this 强拍（即使纯度低）作为弱证据：离某个强拍最近的拍记 1。"""
+    L = nbeats + 8
+    f = np.zeros(L)
+    if downbeats is None or len(downbeats) == 0:
+        return f
+    ibi = float(np.median(np.diff(beats)))
+    for d in downbeats:
+        i = int(np.argmin(np.abs(beats - d)))
+        if abs(beats[i] - d) < 0.35 * ibi and 0 <= i + offset_beats < L:
+            f[i + offset_beats] = 1.0
+    return f
+
+
+def viterbi_phase(strength: np.ndarray, M: int, jump_cost: float = 3.0, first_beat: int = 0):
+    """逐拍求“小节内位置”路径：正常时位置 +1（模 M），允许跳变但每次付 jump_cost。
+    强拍位置（pos==0）得 strength 分，其余位置得 -strength/(M-1)。返回每拍位置与跳变列表。"""
+    n = len(strength)
+    reward_on = strength
+    reward_off = -strength / max(1, M - 1)
+    score = np.full((n, M), -1e18)
+    back = np.zeros((n, M), dtype=int)
+    for p in range(M):
+        score[0, p] = (reward_on[0] if p == 0 else reward_off[0]) + (0.15 if (p == 0 and first_beat == 0) else 0.0)
+    for b in range(1, n):
+        for p in range(M):
+            emit = reward_on[b] if p == 0 else reward_off[b]
+            best, arg = -1e18, 0
+            for q in range(M):
+                c = score[b - 1, q] - (0.0 if (q + 1) % M == p else jump_cost)
+                if c > best:
+                    best, arg = c, q
+            score[b, p] = best + emit
+            back[b, p] = arg
+    pos = np.zeros(n, dtype=int)
+    pos[-1] = int(np.argmax(score[-1]))
+    for b in range(n - 1, 0, -1):
+        pos[b - 1] = back[b, pos[b]]
+    jumps = [b for b in range(1, n) if (pos[b - 1] + 1) % M != pos[b]]
+    return pos, jumps
+
+
 def meter_from_downbeats(beats: np.ndarray, downbeats: np.ndarray):
     """用音频模型给的强拍时间推出每小节几拍、强拍落在第几拍。"""
     if downbeats is None or len(downbeats) < 3:
@@ -858,23 +1000,34 @@ def transcribe_to_score(midi_path: str, title: str = "", triplets: bool = True,
         beat_src = "notes"
         notes_q = notes
 
-    bpm = 60.0 / float(np.median(np.diff(beats)))
     is_comp = bool(compound)
-    pos_on = to_beat_pos(notes_q[:, 0], beats)
-    pos_off = to_beat_pos(notes_q[:, 1], beats)
-    on_q = quantize_onsets(pos_on, triplets=triplets, compound=is_comp, expressive=use_ext, bpm=bpm)
-    qnotes = [QNote(o, quantize_dur(o, e, compound=is_comp, expressive=use_ext, bpm=bpm), int(p), int(v))
-              for o, e, p, v in zip(on_q, pos_off, notes_q[:, 2], notes_q[:, 3])]
-    seen, uniq = set(), []
-    for n in qnotes:                       # 去重（同起点同音高）
-        if (n.onset, n.pitch) not in seen:
-            seen.add((n.onset, n.pitch))
-            uniq.append(n)
-    qnotes = uniq
+    # v5（TASK-008）：强拍退回音符判断（没有锁定小节）的非复拍子曲子，先统一拍点层级，再做半速修正
+    fallback = bool(use_ext and M_ext is None and not is_comp)
+    v5 = {}
+    if fallback:
+        beats, v5["level"] = normalize_beat_level(beats, notes)
+        beats = extend_beats(beats, notes)
+        beats, v5["half_tempo"] = fix_half_tempo(beats, notes)
+        ibis = np.diff(beats)
+        regular = bool(np.std(ibis) / np.mean(ibis) < 0.06)
 
-    nbeats = int(max(n.onset for n in qnotes)) + 1
-    first_beat = int(np.floor(float(min(n.onset for n in qnotes))))
-    feats = beat_features(qnotes, nbeats)
+    def _quantize(beats):
+        bpm = 60.0 / float(np.median(np.diff(beats)))
+        pos_on = to_beat_pos(notes_q[:, 0], beats)
+        pos_off = to_beat_pos(notes_q[:, 1], beats)
+        on_q = quantize_onsets(pos_on, triplets=triplets, compound=is_comp, expressive=use_ext, bpm=bpm)
+        qn = [QNote(o, quantize_dur(o, e, compound=is_comp, expressive=use_ext, bpm=bpm), int(p), int(v))
+              for o, e, p, v in zip(on_q, pos_off, notes_q[:, 2], notes_q[:, 3])]
+        seen, uniq = set(), []
+        for n in qn:                       # 去重（同起点同音高）
+            if (n.onset, n.pitch) not in seen:
+                seen.add((n.onset, n.pitch))
+                uniq.append(n)
+        nb = int(max(n.onset for n in uniq)) + 1
+        fb = int(np.floor(float(min(n.onset for n in uniq))))
+        return uniq, nb, fb, beat_features(uniq, nb), bpm
+
+    qnotes, nbeats, first_beat, feats, bpm = _quantize(beats)
     M, ph, mscores = detect_meter(feats, first_beat)
     meter_src = "notes"
     if use_ext and M_ext is not None:
@@ -903,6 +1056,60 @@ def transcribe_to_score(midi_path: str, title: str = "", triplets: bool = True,
             M = 4
             ph = max([ph, (ph + 2) % 4], key=lambda q: mscores[(4, q)] + 0.15 * ((first_beat - q) % 4 == 0))
             meter_src = "audio_downbeats+notes"
+
+    # v5（TASK-008 B4）：退回音符判断时，联合低音/和声/长音落点/起音 + beat_this 强拍（弱证据）逐拍求相位，
+    # 允许中途重新对齐（跳变要付代价，需要连续几小节的证据）；有跳变就在跳变处补/删拍点后重新量化一次。
+    if fallback:
+        for _round in range(2):
+            Wv = {"onset": 0.5, "bass": 1.0, "land": 1.2, "harm": 1.0}
+            strength = sum(Wv[k] * _z(v) for k, v in feats.items())
+            dbf = downbeat_prox_feature(beats, downbeats_ext, nbeats)
+            strength = strength + V5_DB_WEIGHT * _z(dbf[:len(strength)])
+            if _round == 0 and M in (3, 4):
+                # 每小节 3 拍还是 4 拍：用同一条强度序列（含 beat_this 强拍弱证据）比较，判据同 detect_meter
+                cm = {}
+                for Mc in (3, 4):
+                    best = -1e9
+                    for q in range(Mc):
+                        on = strength[q::Mc]
+                        off = np.delete(strength, np.arange(q, len(strength), Mc))
+                        best = max(best, (on.mean() - off.mean()) / (strength.std() + 1e-9))
+                    cm[Mc] = best
+                M_new = 3 if cm[3] > cm[4] * 1.1 else 4
+                v5["meter_contrast"] = {str(k): round(float(v), 3) for k, v in cm.items()}
+                if M_new != M:
+                    v5["meter_changed"] = f"{M}->{M_new}"
+                    M = M_new
+            n_use = min(len(strength), len(beats))
+            st = strength[:n_use].copy()
+            if 0 <= first_beat < n_use:
+                st[first_beat] += 0.15
+            pos, jumps = viterbi_phase(st, M, V5_JUMP_COST)
+            if not jumps or _round == 1:
+                downs = [b for b in range(n_use) if pos[b] == 0]
+                if downs:
+                    ph = downs[0] % M
+                v5["phase_jumps"] = len(jumps) if _round == 0 else v5.get("phase_jumps", 0)
+                v5["phase_jumps_left"] = len(jumps) if _round == 1 else 0
+                break
+            # 在跳变处补拍（漏拍）或删拍（多拍），使每小节恰好 M 拍
+            new_b = [beats[0]]
+            for b in range(1, n_use):
+                if b in jumps:
+                    delta = (pos[b] - (pos[b - 1] + 1)) % M
+                    if delta <= M // 2:
+                        for j in range(1, delta + 1):
+                            new_b.append(beats[b - 1] + j * (beats[b] - beats[b - 1]) / (delta + 1))
+                    else:
+                        for _ in range(M - delta):
+                            if len(new_b) > 1:
+                                new_b.pop()
+                new_b.append(beats[b])
+            new_b.extend(beats[n_use:].tolist())
+            beats = extend_beats(np.array(sorted(new_b)), notes)
+            v5["phase_jumps"] = len(jumps)
+            qnotes, nbeats, first_beat, feats, bpm = _quantize(beats)
+        meter_src = meter_src + "+v5phase"
 
     # 小节线在原音频里的时间（测评用）
     bar_times = [float(beats[b]) for b in range(len(beats)) if (b - ph) % M == 0]
@@ -964,6 +1171,7 @@ def transcribe_to_score(midi_path: str, title: str = "", triplets: bool = True,
                          "compound": is_comp, "comp_ratio": comp_ratio,
                          **({"downbeat_purity": ref_info["purity"]} if "purity" in ref_info else {}),
                          **({"beat_auto_info": auto_info} if auto_info else {}),
+                         **({"v5": v5} if v5 else {}),
                          "beat_times": [round(float(b), 3) for b in beats],
                          "bar_times": [round(t, 3) for t in bar_times]})
     return sc, qnotes, ana
