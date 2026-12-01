@@ -1,0 +1,9 @@
+{
+  "id": "L3-01",
+  "ref_key_sharps": 0,
+  "ref_ts": "4/4",
+  "ref_basis": "调号/拍号同 evaluate.META（来自乐谱）",
+  "ref_bpm": 60.5,
+  "ref_bpm_unit": "quarter",
+  "ref_bpm_basis": "BWV 846 前奏曲 4/4，全曲 16 分音符分解和弦；自相关最强峰 242.1 为 16 分音符层级，÷4 得 ♩≈60.5（±25% 窗口内的 81.2 是三音小音型周期，不是拍），与 L4-01 同曲 ASAP 标注 64.1 一致；自相关（answer.mid，bapu.ref_tempo）在先验 66 的 ±25% 内取峰 81.2。不使用 beat_this。"
+}

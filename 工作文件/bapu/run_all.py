@@ -98,6 +98,8 @@ def process_song(song: Path, out: Path, cache: Path | None) -> dict:
             r["beat_level"] = evaluate.beat_metrics(str(ref_beats), ana)
         else:
             r["meta_level"] = evaluate.meta_metrics(sid, ana, str(meta_json) if meta_json.exists() else None)
+        r["tempo"] = evaluate.tempo_metrics(str(song), ana)
+        r["downbeat"] = evaluate.downbeat_metrics(str(mid), ana, str(song))
         for k in ("beat_times", "bar_times"):      # 太长，不进 results.json
             r.pop(k, None)
         res[src] = r
@@ -152,6 +154,18 @@ def fmt_read_row(r: dict) -> str:
             f"{ref_str} |")
 
 
+def fmt_tempo_row(r: dict) -> str:
+    a = r.get("audio", {})
+    t, d = a.get("tempo", {}), a.get("downbeat", {})
+    ok = t.get("tempo_octave_ok")
+    hit = (f"{d['ref_downbeat_hits']}/{d['ref_downbeat_n']} ({d['ref_downbeat_hit_rate']})"
+           if "ref_downbeat_n" in d else "—")
+    return (f"| {r['song']} | {t.get('est_bpm', '')} | {t.get('ref_bpm') if t.get('ref_bpm') else '—'} | "
+            f"{t.get('tempo_ratio') if t.get('tempo_ratio') is not None else '—'} | "
+            f"{'—' if ok is None else ('✓' if ok else '✗')} | {d.get('downbeat_bass_ratio', '')} | "
+            f"{d.get('other_beat_bass_ratio', '')} | {hit} |")
+
+
 def write_report(results: list, out: Path):
     head = ("| 曲目 | 转写音符F1 | 调号 | 拍号 | 严格拍号 | 谱面音符F1 | 小节线对齐 | 拍子层级 | 时值准确率 | 左右手准确率 |\n"
             "|---|---|---|---|---|---|---|---|---|---|")
@@ -163,6 +177,12 @@ def write_report(results: list, out: Path):
              "|---|---|---|---|---|---|")
     lines += ["", "## C. 谱面可读性（与参考谱 / Oracle 对比）", "", rhead] + \
              [fmt_read_row(r) for r in results if "audio" in r]
+    thead = ("| 曲目 | 估计速度 | 参考速度 | 比值 | 速度层级 | 强拍低音比 | 其他拍低音比 | 手工强拍命中 |\n"
+             "|---|---|---|---|---|---|---|---|")
+    lines += ["", "## D. 速度层级与强拍相位（音频 → 谱子）", "",
+              "速度层级：估计速度 / 参考速度 在 0.75–1.35 之间为 ✓（拍的单位随拍号：x/4 四分、复拍子附点四分、3/8 八分）。"
+              "强拍低音比：输出小节第 1 拍上有低音新起音的比例；其他拍低音比为对照。"
+              "手工强拍命中容差 ±max(70 ms, 1/8 拍)。", "", thead] +              [fmt_tempo_row(r) for r in results if "audio" in r]
     errs = [r for r in results if "error" in r]
     if errs:
         lines += ["", "## 出错", ""] + [f"- {r['song']}: {r['error']}" for r in errs]

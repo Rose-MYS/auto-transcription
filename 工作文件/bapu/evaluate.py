@@ -176,6 +176,109 @@ def meta_metrics(song_id: str, ana, meta_json: str | None = None) -> dict:
             "meter_ok": meter_ok, "meter_exact": meter_exact}
 
 
+def _beat_unit_factor(ts: str) -> float:
+    """四分音符/分 → 该拍号的“拍”/分：x/4 拍=四分；6/8、9/8、12/8 拍=附点四分；3/8 等拍=八分。"""
+    num, den = (int(x) for x in ts.split("/"))
+    if den in (2, 4):
+        return 1.0
+    return 2.0 / 3.0 if num in (6, 9, 12) else 2.0
+
+
+def ref_tempo(song_dir: str) -> tuple[float | None, str]:
+    """参考速度（每分钟拍数，拍的单位随参考拍号）。优先 meta.json 的 ref_bpm；
+    否则 L1–L3 用生成源 answer.mid 的速度（这些曲子是由该 MIDI 合成的音频）。"""
+    import json
+    d = Path(song_dir)
+    mj = d / "meta.json"
+    if mj.exists():
+        meta = json.loads(mj.read_text(encoding="utf-8"))
+        if meta.get("ref_bpm"):
+            return float(meta["ref_bpm"]), meta.get("ref_bpm_basis", "meta.json")
+    am = d / "answer.mid"
+    if am.exists():
+        pm = pretty_midi.PrettyMIDI(str(am))
+        _, tempi = pm.get_tempo_changes()
+        if len(tempi):
+            ts = None
+            ax = d / "answer.musicxml"
+            if ax.exists():
+                t = converter.parse(str(ax)).recurse().getElementsByClass(meter.TimeSignature).first()
+                ts = t.ratioString if t else None
+            ts = ts or META.get(d.name[:5], {}).get("ts", "4/4")
+            return round(float(tempi[0]) * _beat_unit_factor(ts), 1), f"answer.mid 速度 {round(float(tempi[0]), 1)} qpm（{ts}）"
+    return None, ""
+
+
+def est_beat_bpm(ana) -> float:
+    """把 ana.bpm（节拍网格每分钟拍数）换算成“输出拍号的拍”每分钟拍数，口径与 ref_bpm 相同。
+    只有 3/8 复拍子写法（网格一拍=一小节=附点四分）需要换算成八分音符：×3。"""
+    ts = getattr(ana, "time_sig", "4/4")
+    num, den = (int(x) for x in ts.split("/"))
+    grid_ql = 1.5 if ana.info.get("compound") else (0.5 if den == 8 else 1.0)
+    unit_ql = 1.0 if den in (2, 4) else (1.5 if num in (6, 9, 12) else 0.5)
+    return ana.bpm * grid_ql / unit_ql
+
+
+def tempo_metrics(song_dir: str, ana) -> dict:
+    ref, basis = ref_tempo(song_dir)
+    est = est_beat_bpm(ana)
+    if not ref:
+        return {"ref_bpm": None, "est_bpm": round(est, 1), "tempo_ratio": None, "tempo_octave_ok": None}
+    ratio = est / ref
+    return {"ref_bpm": ref, "est_bpm": round(est, 1), "tempo_ratio": round(ratio, 3),
+            "tempo_octave_ok": bool(0.75 <= ratio <= 1.35)}
+
+
+def _bass_onset_at(t: float, notes: np.ndarray, tol: float, half: float, mono: bool) -> bool:
+    """t 附近（±tol）是否有“低音新起音”：该音是 ±半拍内所有起音里最低的，且在低音区（<60）或整首是单旋律。"""
+    near = notes[np.abs(notes[:, 0] - t) <= tol]
+    if not len(near):
+        return False
+    win = notes[np.abs(notes[:, 0] - t) <= half]
+    low = near[:, 2].min()
+    return bool(low <= win[:, 2].min() and (low < 60 or mono))
+
+
+def downbeat_metrics(midi_path: str, ana, song_dir: str | None = None) -> dict:
+    """强拍相位：
+    downbeat_bass_ratio = 输出小节线（第 1 拍）上有低音新起音的比例；
+    other_beat_bass_ratio = 其他拍上的同一比例（对照：强拍相位对时，前者通常明显更高）；
+    若 meta.json 有 ref_downbeats，再算手工强拍命中率（容差 ±max(70ms, 1/8 拍)，拍长按 ref_bpm）。"""
+    import json
+    notes = np.array(sorted((n.start, n.end, n.pitch) for i in pretty_midi.PrettyMIDI(midi_path).instruments
+                            if not i.is_drum for n in i.notes), dtype=float).reshape(-1, 3)
+    beats = np.asarray(ana.info.get("beat_times", []), dtype=float)
+    bars = np.asarray(ana.info.get("bar_times", []), dtype=float)
+    out = {"downbeat_bass_ratio": None, "other_beat_bass_ratio": None}
+    if len(notes) and len(beats) >= 2:
+        t0, t1 = notes[:, 0].min() - 0.05, notes[:, 0].max() + 0.05
+        ibi = float(np.median(np.diff(beats)))
+        tol, half = max(0.07, ibi / 8), ibi / 2
+        mono = bool(getattr(ana, "single_staff", False))
+        is_bar = np.array([len(bars) and np.min(np.abs(bars - b)) < 1e-3 for b in beats], dtype=bool)
+        inside = (beats >= t0) & (beats <= t1)
+        hits = np.array([_bass_onset_at(b, notes, tol, half, mono) for b in beats])
+        nb, no = int(np.sum(inside & is_bar)), int(np.sum(inside & ~is_bar))
+        out["downbeat_bass_ratio"] = round(float(np.sum(hits & inside & is_bar)) / nb, 3) if nb else 0.0
+        out["other_beat_bass_ratio"] = round(float(np.sum(hits & inside & ~is_bar)) / no, 3) if no else 0.0
+    if song_dir:
+        mj = Path(song_dir) / "meta.json"
+        if mj.exists():
+            meta = json.loads(mj.read_text(encoding="utf-8"))
+            ref = meta.get("ref_downbeats")
+            if ref:
+                tol = max(0.07, 60.0 / float(meta.get("ref_bpm") or 120.0) / 8)
+                hit = [bool(len(bars) and np.min(np.abs(bars - t)) <= tol) for t in ref]
+                lo, hi = min(ref), max(ref)
+                bar_len = 4 * 60.0 / float(meta.get("ref_bpm") or 120.0)
+                n_est = int(np.sum((bars >= lo - bar_len / 2) & (bars <= hi + bar_len / 2)))
+                out.update({"ref_downbeat_hits": int(sum(hit)), "ref_downbeat_n": len(ref),
+                            "ref_downbeat_hit_rate": round(sum(hit) / len(ref), 3),
+                            "ref_downbeat_tol_s": round(tol, 3),
+                            "est_bars_in_ref_span": n_est})
+    return out
+
+
 def readability_metrics(sc) -> dict:
     """谱面可读性指标：每小节平均休止符数、连音占比、16 分及更短音符占比、是否真弱起。"""
     parts = list(sc.parts)

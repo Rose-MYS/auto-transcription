@@ -60,6 +60,8 @@ v4 在 L5（调参集）和 L6（新曲）上拍号基本全对，但还有两�
 
 （agent 名 / 日期）
 
+- claude-host（宿主机 Claude Code）/ 2026-12-01，分支 `claude/claude-host-tempo-phase-v5`（从 `claude/l7-collect` 切出）。Codex 未跑成、Antigravity 无人值守权限不可用、Codex 额度用完，按 Rose 指示由 Claude 自己执行。
+
 ## 完成记录
 
 （分支 / commit / 报告路径）

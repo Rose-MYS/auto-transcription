@@ -15,5 +15,8 @@
   "audio_quality": "studio",
   "clip_start": 0.0,
   "clip_end": 75.0,
-  "maestro_overlap": false
+  "maestro_overlap": false,
+  "ref_bpm": 89.0,
+  "ref_bpm_unit": "quarter",
+  "ref_bpm_basis": "Lent 3/4，常见演奏 ♩≈70–90；自相关最强峰 29.6 为小节层级（×3≈89），与拍层级一致；自相关（v4-test-20261123 的 Transkun 转写，bapu.ref_tempo）在先验 72 的 ±25% 内取峰 89.0。不使用 beat_this。"
 }

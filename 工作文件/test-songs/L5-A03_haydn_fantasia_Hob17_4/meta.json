@@ -14,5 +14,8 @@
   "audio_quality": "studio",
   "clip_start": 0.0,
   "clip_end": 75.0,
-  "maestro_overlap": false
+  "maestro_overlap": false,
+  "ref_bpm": 260.9,
+  "ref_bpm_unit": "eighth",
+  "ref_bpm_basis": "3/8 Presto，常见演奏每小节约 0.7 s（♪≈240–260）；自相关（v4-test-20261123 的 Transkun 转写，bapu.ref_tempo）在先验 240 的 ±25% 内取峰 260.9。不使用 beat_this。"
 }

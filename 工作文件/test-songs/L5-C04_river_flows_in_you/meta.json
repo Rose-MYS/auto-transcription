@@ -14,5 +14,8 @@
   "audio_quality": "bilibili_aac",
   "clip_start": 0.0,
   "clip_end": 75.0,
-  "maestro_overlap": false
+  "maestro_overlap": false,
+  "ref_bpm": 73.3,
+  "ref_bpm_unit": "quarter",
+  "ref_bpm_basis": "乐谱 PDF 第 1 页 ♩=62（右手八分音符；最强峰 145 为八分音符层级）；自相关（v4-test-20261123 的 Transkun 转写，bapu.ref_tempo）在先验 62 的 ±25% 内取峰 73.3。不使用 beat_this。"
 }

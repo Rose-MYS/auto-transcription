@@ -15,5 +15,8 @@
   "audio_quality": "bilibili_aac",
   "clip_start": 15.0,
   "clip_end": 90.0,
-  "maestro_overlap": false
+  "maestro_overlap": false,
+  "ref_bpm": 74.1,
+  "ref_bpm_unit": "quarter",
+  "ref_bpm_basis": "乐谱无速度标记；第 1 页右手为连续 16 分音符，按中位起音间隔 0.19 s ≈ 16 分音符折算 ♩≈79；自相关（v4-val-20261125 的 Transkun 转写，bapu.ref_tempo）在先验 79 的 ±25% 内取峰 74.1。不使用 beat_this。"
 }
