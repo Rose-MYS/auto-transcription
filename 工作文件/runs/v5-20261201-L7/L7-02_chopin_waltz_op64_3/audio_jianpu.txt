@@ -1,0 +1,17 @@
+title=L7-02_chopin_waltz_op64_3
+1=Ab
+3/4
+
+s3' s7 s1' s6 q5. s1' s3' s4' 6' | q#4' s6' q5' 3'' ~ q3'' ~ s3'' | q7' q1'' q#4' q5' qb6' | q6' qb6' s5' q#4' 4' ~ s4' |
+q3' q5' s4' q3' 2' ~ s2' | q6' qb6' s5' q#4'. 4' | qb3' q4' s3' qb3' 2' ~ s2' | q1' qb6 q6 q4 3. |
+q6 s1' s1 q2' 4' ~ s4' | sb3' s4' s3' q1''. s7' s6' s3' s#4' s5' | q2' s7' s5'' s#4'' s6' s5' s3'' s2'' s3' s1'' s7' | s2' qb2' s1' q1' s7' s6' q1' q2' |
+q7 q4' q6'. 5' ~ s5' | q3' s7 s1' 5 s1' s4' 6' | q#4' q6' q5' 3''. | q7' q1'' q#4' q5' qb6' |
+q6' qb6' q5' q#4' 4' | q3' q5' s4' q3' 2' ~ s2' | q6' qb6' s5' q#4' 4' ~ s4' | qb3' q4' s3' qb3' 2' ~ s2' |
+q1' qb6 q6 q4 3. | q6 q1' q2' 4'. | qb3' q4' q3' 1''. | q7' q6' q3' q#4' q5' |
+q2' s7' s5'' s#4'' s6' s5' s3'' s2'' s3' s1'' s7' | s2' sb2' s1' q1' s7' s6' s7 q2' q#4' | q6' 5' #4'. | s4' sb2' s2' sb7 6 s4' s5' b7' |
+qb6' qb7' s6' 4'' ~ q4'' ~ s4'' | qb2'' s2'' qb6' q6'. q1'' | s7' sb7' s6' sb6' q5' s#4' s6' s5' s4' q3' | s1'' s7' sb7' s6' qb6' sb7' s6' qb6' q5' |
+s4' sb2' s2' b7 sb7 s2' sb3' q5'. | s3' s5' s4' q2''. s6' sb7' s3' s4' s#4' | s5' s#4' s4' s3' qb3' s2' s4' sb3' s2' q1' | s6' s5' s#4' s4' q3'. s5' s4' s3' qb3' |
+q2'. s7 s1' s#4 s5 s1' s7 s3' q1'' | q7' s1'' s5' s6' s7' s#4' s6' s3' s#4' s5' s2' | s3' s#4' s1' s2' s3' s6 s7 s1' s3' q2' s1'' | q7' s1'' s5' s6' s7' s5' s6' s3' s#4' s5' s2' |
+q3' q#4' qb2' s3' s#4' sb2' s2' s3' s#4' sb2' s2' | s3' s#4' s3' s#4' s#4' s#4' s#4' s#4' s#4' s3' sb3' s3' | s#4' s5' sb3' s4' s#4' s5' sb3' s4' s#4' s5' sb3' s4' | s#4' s5' s#4' s5' s5' s5' s5' s5' s5' q5' s#4' |
+6' 5 5' | q#4' qb3' q3' q6 s7 s2' q1' | 7 q3 q#4 q7 #4 | 7 1'' q7' |
+6' 3 5' | q#4' qb3' q3' s6 q7. q2' | 7 #4 - |
