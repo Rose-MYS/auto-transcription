@@ -1,0 +1,22 @@
+{
+  "id": "L5-B03",
+  "category": "B_PublicDomain_Classical",
+  "title": "Kinderszenen Op. 15 No. 7 (Träumerei)",
+  "composer": "Robert Schumann",
+  "performer": "Artur Schnabel (1947)",
+  "source_url": "https://archive.org/details/schumann-op-15-vii-schnabel-1947",
+  "download_url": "https://archive.org/download/schumann-op-15-vii-schnabel-1947/schumann%20op15-vii%20(schnabel%201947).mp3",
+  "license": "Public Domain (1947)",
+  "ref_key_sharps": -1,
+  "ref_key_name": "F major",
+  "ref_ts": "4/4",
+  "pickup": true,
+  "rubato": true,
+  "audio_quality": "historical_noisy",
+  "clip_start": 0.0,
+  "clip_end": 75.0,
+  "maestro_overlap": false,
+  "ref_bpm": 58.8,
+  "ref_bpm_unit": "quarter",
+  "ref_bpm_basis": "4/4，全曲 24 小节＋前 8 小节反复共 32 小节，历史录音约 2′10″–2′30″，折算 ♩≈52–60；自相关（v4-test-20261123 的 Transkun 转写，bapu.ref_tempo）在先验 66 的 ±25% 内取峰 58.8。不使用 beat_this。"
+}

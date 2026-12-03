@@ -1,0 +1,9 @@
+{
+  "id": "L3-02",
+  "ref_key_sharps": 1,
+  "ref_ts": "3/4",
+  "ref_basis": "调号/拍号同 evaluate.META（来自乐谱）",
+  "ref_bpm": 156.4,
+  "ref_bpm_unit": "quarter",
+  "ref_bpm_basis": "格里格 Op.38 No.7 圆舞曲 3/4，常见演奏 ♩≈130–160；自相关（answer.mid，bapu.ref_tempo）在先验 140 的 ±25% 内取峰 156.4。不使用 beat_this。"
+}

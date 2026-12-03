@@ -16,5 +16,9 @@ desktop.ini
 *.key
 .env
 
-# 大于 20MB 的文件（按约定不进 git）
 
+
+__pycache__/
+*.pyc
+
+# 2026-11-23 Rose: all audio and scores are committed to git (no exclusions, no 20MB limit)

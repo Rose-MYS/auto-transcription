@@ -1,0 +1,21 @@
+{
+  "id": "L5-A01",
+  "category": "A_SMD_Disklavier",
+  "title": "Ballade Op. 10 No. 1 (Edward)",
+  "composer": "Johannes Brahms",
+  "performer": "SMD Performer 003",
+  "source_url": "https://zenodo.org/records/10847280",
+  "license": "CC BY-NC-SA 3.0",
+  "ref_key_sharps": -1,
+  "ref_key_name": "D minor",
+  "ref_ts": "4/4",
+  "pickup": true,
+  "rubato": true,
+  "audio_quality": "studio",
+  "clip_start": 0.0,
+  "clip_end": 75.0,
+  "maestro_overlap": false,
+  "ref_bpm": 38.3,
+  "ref_bpm_unit": "quarter",
+  "ref_bpm_basis": "乐谱 Andante 4/4；全曲约 71 小节、常见演奏约 4′30″（Andante 26 小节 + Allegro 33 小节 + Tempo I 12 小节），按 ♩≈44 折算总长约 4.5 分钟吻合，♩≈88 只有约 2.8 分钟，故取 ♩≈40–45 层级；自相关（v4-test-20261123 的 Transkun 转写，bapu.ref_tempo）在先验 44 的 ±25% 内取峰 38.3。不使用 beat_this。"
+}

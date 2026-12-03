@@ -1,0 +1,350 @@
+[
+ {
+  "song": "L7-01_chopin_waltz_op64_1",
+  "transcribe": {
+   "model": "transkun",
+   "agreement": 0.498,
+   "piano": {
+    "seconds": 143.2,
+    "audio_seconds": 75.0,
+    "n_notes": 1104
+   },
+   "melody": {
+    "model": "pyin",
+    "seconds": 17.2,
+    "n_notes": 309
+   }
+  },
+  "beat_model": {
+   "model": "beat_this-final0",
+   "seconds": 8.0
+  },
+  "audio": {
+   "bpm": 96.8,
+   "meter": "4/4",
+   "key": "D- major",
+   "key_sharps": -5,
+   "single_staff": false,
+   "beat_regular": false,
+   "seconds": 15.7,
+   "meter_scores": {
+    "2/0": 0.574,
+    "2/1": -0.424,
+    "3/0": 0.306,
+    "3/1": 0.014,
+    "3/2": -0.172,
+    "4/0": 0.326,
+    "4/1": -0.307,
+    "4/2": 0.388,
+    "4/3": -0.261
+   },
+   "n_notes": 1021,
+   "n_beats": 118,
+   "beat_source": "beat_this",
+   "meter_source": "audio_downbeats+notes",
+   "compound": false,
+   "comp_ratio": 0.432,
+   "downbeat_purity": 0.603,
+   "beat_auto_info": {
+    "mechanical": false,
+    "beat_regular": false,
+    "med_r": 0.0427,
+    "p75_r": 0.0756,
+    "drift": 0.0335,
+    "mono": false,
+    "n_notes": 1026,
+    "vel_std": 14.61,
+    "vel_iqr": 22.0
+   },
+   "readability": {
+    "n_bars": 30,
+    "n_rests": 9,
+    "n_notes": 631,
+    "rests_per_bar": 0.3,
+    "tuplet_ratio": 0.136,
+    "short16_ratio": 0.653,
+    "has_pickup": false
+   },
+   "meta_level": {
+    "key_ok": true,
+    "ref_key_sharps": -5,
+    "est_key_sharps": -5,
+    "ref_ts": "3/4",
+    "est_ts": "4/4",
+    "meter_ok": false,
+    "meter_exact": false
+   },
+   "tempo": {
+    "ref_bpm": 190.0,
+    "est_bpm": 96.8,
+    "tempo_ratio": 0.509,
+    "tempo_octave_ok": false
+   },
+   "downbeat": {
+    "downbeat_bass_ratio": 0.733,
+    "other_beat_bass_ratio": 0.69
+   }
+  }
+ },
+ {
+  "song": "L7-02_chopin_waltz_op64_3",
+  "transcribe": {
+   "model": "transkun",
+   "agreement": 0.26,
+   "piano": {
+    "seconds": 95.8,
+    "audio_seconds": 75.0,
+    "n_notes": 842
+   },
+   "melody": {
+    "model": "pyin",
+    "seconds": 13.5,
+    "n_notes": 227
+   }
+  },
+  "beat_model": {
+   "model": "beat_this-final0",
+   "seconds": 7.4
+  },
+  "audio": {
+   "bpm": 142.9,
+   "meter": "3/4",
+   "key": "A- major",
+   "key_sharps": -4,
+   "single_staff": false,
+   "beat_regular": false,
+   "seconds": 7.6,
+   "meter_scores": {
+    "2/0": 0.093,
+    "2/1": 0.057,
+    "3/0": 0.637,
+    "3/1": 0.373,
+    "3/2": -0.865,
+    "4/0": 0.066,
+    "4/1": 0.057,
+    "4/2": 0.007,
+    "4/3": 0.019
+   },
+   "n_notes": 779,
+   "n_beats": 154,
+   "beat_source": "beat_this",
+   "meter_source": "audio_downbeats",
+   "compound": false,
+   "comp_ratio": 0.628,
+   "downbeat_purity": 1.0,
+   "beat_auto_info": {
+    "mechanical": false,
+    "beat_regular": false,
+    "med_r": 0.0408,
+    "p75_r": 0.0743,
+    "drift": 0.1353,
+    "mono": false,
+    "n_notes": 780,
+    "vel_std": 13.52,
+    "vel_iqr": 19.0
+   },
+   "readability": {
+    "n_bars": 51,
+    "n_rests": 1,
+    "n_notes": 549,
+    "rests_per_bar": 0.02,
+    "tuplet_ratio": 0.018,
+    "short16_ratio": 0.381,
+    "has_pickup": false
+   },
+   "meta_level": {
+    "key_ok": true,
+    "ref_key_sharps": -4,
+    "est_key_sharps": -4,
+    "ref_ts": "3/4",
+    "est_ts": "3/4",
+    "meter_ok": true,
+    "meter_exact": true
+   },
+   "tempo": {
+    "ref_bpm": 180.0,
+    "est_bpm": 142.9,
+    "tempo_ratio": 0.794,
+    "tempo_octave_ok": true
+   },
+   "downbeat": {
+    "downbeat_bass_ratio": 0.941,
+    "other_beat_bass_ratio": 0.703
+   }
+  }
+ },
+ {
+  "song": "L7-03_chopin_barcarolle_op60",
+  "transcribe": {
+   "model": "transkun",
+   "agreement": 0.325,
+   "piano": {
+    "seconds": 99.6,
+    "audio_seconds": 75.0,
+    "n_notes": 521
+   },
+   "melody": {
+    "model": "pyin",
+    "seconds": 13.1,
+    "n_notes": 206
+   }
+  },
+  "beat_model": {
+   "model": "beat_this-final0",
+   "seconds": 8.1
+  },
+  "audio": {
+   "bpm": 63.8,
+   "meter": "12/8",
+   "key": "F# major",
+   "key_sharps": 6,
+   "single_staff": false,
+   "beat_regular": false,
+   "seconds": 7.1,
+   "meter_scores": {
+    "2/0": -0.11,
+    "2/1": 0.26,
+    "3/0": 0.023,
+    "3/1": 0.079,
+    "3/2": 0.047,
+    "4/0": -0.146,
+    "4/1": 0.305,
+    "4/2": 0.003,
+    "4/3": -0.008
+   },
+   "n_notes": 465,
+   "n_beats": 78,
+   "beat_source": "beat_this",
+   "meter_source": "notes",
+   "compound": true,
+   "comp_ratio": 0.584,
+   "downbeat_purity": 0.429,
+   "beat_auto_info": {
+    "mechanical": false,
+    "beat_regular": false,
+    "med_r": 0.0397,
+    "p75_r": 0.0709,
+    "drift": 0.0656,
+    "mono": true,
+    "n_notes": 466,
+    "vel_std": 15.47,
+    "vel_iqr": 23.75
+   },
+   "readability": {
+    "n_bars": 19,
+    "n_rests": 4,
+    "n_notes": 335,
+    "rests_per_bar": 0.21,
+    "tuplet_ratio": 0.0,
+    "short16_ratio": 0.304,
+    "has_pickup": false
+   },
+   "meta_level": {
+    "key_ok": true,
+    "ref_key_sharps": 6,
+    "est_key_sharps": 6,
+    "ref_ts": "12/8",
+    "est_ts": "12/8",
+    "meter_ok": true,
+    "meter_exact": true
+   },
+   "tempo": {
+    "ref_bpm": 114.0,
+    "est_bpm": 63.8,
+    "tempo_ratio": 0.56,
+    "tempo_octave_ok": false
+   },
+   "downbeat": {
+    "downbeat_bass_ratio": 0.684,
+    "other_beat_bass_ratio": 0.579
+   }
+  }
+ },
+ {
+  "song": "L7-04_mendelssohn_gondellied_op30_6",
+  "transcribe": {
+   "model": "transkun",
+   "agreement": 0.247,
+   "piano": {
+    "seconds": 158.2,
+    "audio_seconds": 75.0,
+    "n_notes": 436
+   },
+   "melody": {
+    "model": "pyin",
+    "seconds": 14.4,
+    "n_notes": 158
+   }
+  },
+  "beat_model": {
+   "model": "beat_this-final0",
+   "seconds": 12.3
+  },
+  "audio": {
+   "bpm": 54.5,
+   "meter": "12/8",
+   "key": "F# minor",
+   "key_sharps": 3,
+   "single_staff": false,
+   "beat_regular": false,
+   "seconds": 2.1,
+   "meter_scores": {
+    "2/0": -0.421,
+    "2/1": 0.571,
+    "3/0": -0.001,
+    "3/1": 0.16,
+    "3/2": -0.006,
+    "4/0": -0.364,
+    "4/1": 0.686,
+    "4/2": -0.248,
+    "4/3": 0.076
+   },
+   "n_notes": 405,
+   "n_beats": 69,
+   "beat_source": "beat_this",
+   "meter_source": "audio_downbeats+notes",
+   "compound": true,
+   "comp_ratio": 0.359,
+   "downbeat_purity": 0.938,
+   "beat_auto_info": {
+    "mechanical": false,
+    "beat_regular": false,
+    "med_r": 0.0442,
+    "p75_r": 0.0778,
+    "drift": 0.1667,
+    "mono": false,
+    "n_notes": 410,
+    "vel_std": 12.49,
+    "vel_iqr": 17.0
+   },
+   "readability": {
+    "n_bars": 18,
+    "n_rests": 4,
+    "n_notes": 296,
+    "rests_per_bar": 0.22,
+    "tuplet_ratio": 0.0,
+    "short16_ratio": 0.078,
+    "has_pickup": true
+   },
+   "meta_level": {
+    "key_ok": true,
+    "ref_key_sharps": 3,
+    "est_key_sharps": 3,
+    "ref_ts": "6/8",
+    "est_ts": "12/8",
+    "meter_ok": false,
+    "meter_exact": false
+   },
+   "tempo": {
+    "ref_bpm": 56.0,
+    "est_bpm": 54.5,
+    "tempo_ratio": 0.974,
+    "tempo_octave_ok": true
+   },
+   "downbeat": {
+    "downbeat_bass_ratio": 1.0,
+    "other_beat_bass_ratio": 0.78
+   }
+  }
+ }
+]

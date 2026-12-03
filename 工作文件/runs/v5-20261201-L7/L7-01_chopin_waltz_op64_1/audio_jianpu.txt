@@ -1,0 +1,12 @@
+title=L7-01_chopin_waltz_op64_1
+1=Db
+4/4
+
+q5 s#4 s7 q5 s6 s7 s6 s5 s7 s6 s7 s6 s5 s7 | s#4 s7 s6 s5 s7 s6 s5 s7 s#4 s7 s6 s5 s7 s1' s3' s4' | q6' s5' s4' s3' s3' q2' q6' s5' s4' s3' s3' s2' s3' | s#4 s7 s6 s5 s7 s6 s5 s7 s#4 s7 s6 s5 s6 s1' s3' s4' |
+q6' s5' s4' s3' s3' q2' q6' s5' s4' s3' s3' s2' sb3' | s3' s4' s3' s5' s3' s4' sb3' s6' s5' s6' s5' s7' s5' s6' s#4' s1'' | s7' s6' s5' s3' s1' s7 s5 s4 s2 s1 s2 s6 s#4 s6 s7 s2' | s3' s4' s3' s5' s3' s4' s3' s6' s6' s5' s5' s7' s5' s6' s5' s5' |
+s3'' s2'' s1'' s7' s6' s5' q4' s3' s2' s7 s6 sb6 s7 s6 s3 | 4 s0 s3 q3' s4' s3' s3' s5' s3' s4' sb3' s6' | s5' s6' s5' s7' s5' s6' s#4' s1'' s7' s6' s5' s3' s1' s7 s5 s4 | s2 s1 s2 s6 s#4 s6 s7 s2' s3' s4' s3' s5' s3' s4' sb3' s6' |
+s6' s5' s5' s7' s5' s6' s#4' s5' q3'' s2'' s1'' s7' s6' q5' | s4' s2' s7 s6 sb6 s7 q4 q0. 3 ~ s3 | 5. s7, s2 q5. q7, qb3. | s5 s1 q3 q3' q3 q3' q2 q4 q6 s3' s4 q7 |
+q2'. q3 q1'. q7 s2' s3 s1' s3 q6 | q5 q2 s5 s4 sb3 s7, q5 q1 q3 q3' q3 q3 | s1' s1' q7 q5' s6 s#4' sb6 s4' q5 q3' q3 q6 | q5 q2 q5' q4 qb3 q5' q3 q5' q3 q3' |
+q5' q4 q6 q5' q4 q7 q5' q1' q7 q5' q1' q6 | 5' q5' qb3 q5' q2. q3. | 3' - q3' s#4 s6 s2' s4 qb6 | q2'. q5 qb2'. q3' q2' 5' |
+q5 q6 s5 s6 s5 s6 s6 s6 s6 s6 s6 s5 s6 s5 | s6 s6 s5 s6 s6 s6 s6 s6 s#4 s5 s7 s#4 s7 s6 s#4 s5 | s7 s5 s7 s6 s7 s6 s5 s7 s#4 s7 s6 s5 s7 s6 s5 s7 | s#4 s7 s6 s5 s6 s1' s3' s4' q6' s5' s4' s3' s3' q2' |
+q6' s5' s4' s3' s3' s2' s3' s#4 s7 s6 s5 s7 s#4 s5 s6 | s#4 s7 s6 s#4 0 - - |

@@ -1,0 +1,9 @@
+{
+  "id": "L3-05",
+  "ref_key_sharps": -3,
+  "ref_ts": "12/8",
+  "ref_basis": "调号/拍号同 evaluate.META（来自乐谱）",
+  "ref_bpm": 48.8,
+  "ref_bpm_unit": "dotted_quarter",
+  "ref_bpm_basis": "肖邦 Op.9 No.2 12/8 Andante（♪=132 → ♩.=44）；八分音符峰 145.5÷3=48.5 与所取峰一致；自相关（answer.mid，bapu.ref_tempo）在先验 44 的 ±25% 内取峰 48.8。不使用 beat_this。"
+}

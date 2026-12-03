@@ -1,0 +1,21 @@
+{
+  "id": "L5-A02",
+  "category": "A_SMD_Disklavier",
+  "title": "12 Variations KV 265 (Ah! vous dirai-je, Maman)",
+  "composer": "W. A. Mozart",
+  "performer": "SMD Performer 006",
+  "source_url": "https://zenodo.org/records/10847280",
+  "license": "CC BY-NC-SA 3.0",
+  "ref_key_sharps": 0,
+  "ref_key_name": "C major",
+  "ref_ts": "2/4",
+  "pickup": false,
+  "rubato": false,
+  "audio_quality": "studio",
+  "clip_start": 0.0,
+  "clip_end": 75.0,
+  "maestro_overlap": false,
+  "ref_bpm": 134.3,
+  "ref_bpm_unit": "quarter",
+  "ref_bpm_basis": "主题 2/4 Allegretto，常见演奏 ♩≈100–130；自相关（v4-test-20261123 的 Transkun 转写，bapu.ref_tempo）在先验 110 的 ±25% 内取峰 134.3。不使用 beat_this。"
+}

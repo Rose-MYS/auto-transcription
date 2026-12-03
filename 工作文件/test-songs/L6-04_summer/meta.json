@@ -1,0 +1,22 @@
+{
+  "id": "L6-04",
+  "category": "L6_Rose_Validation",
+  "title": "Summer (菊次郎的夏天)",
+  "composer": "久石让",
+  "performer": "B站翻弹 UP 主（Rose 合集）",
+  "source_url": "https://www.bilibili.com/video/BV1Jt411u74J",
+  "license": "个人学习测试（Rose 2026-11-23 规则：随仓库提交）",
+  "ref_key_sharps": 2,
+  "ref_key_name": "D major",
+  "ref_ts": "4/4",
+  "ref_basis": "乐谱PDF第1页为D大调(2#) 4/4，审核记录确认录音为D大调",
+  "pickup": false,
+  "rubato": false,
+  "audio_quality": "bilibili_aac",
+  "clip_start": 15.0,
+  "clip_end": 90.0,
+  "maestro_overlap": false,
+  "ref_bpm": 103.4,
+  "ref_bpm_unit": "quarter",
+  "ref_bpm_basis": "乐谱无速度标记；第 1 页左手为连续八分音符伴奏，常见演奏 ♩≈100–110（中位起音间隔 0.14 s 为 16 分音符层级）；自相关（v4-val-20261125 的 Transkun 转写，bapu.ref_tempo）在先验 105 的 ±25% 内取峰 103.4。不使用 beat_this。"
+}

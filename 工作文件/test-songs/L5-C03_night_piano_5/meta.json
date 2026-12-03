@@ -1,0 +1,21 @@
+{
+  "id": "L5-C03",
+  "category": "C_Rose_PopCover",
+  "title": "夜的钢琴曲五",
+  "composer": "石进",
+  "performer": "B站翻弹 UP 主（Rose 合集）",
+  "source_url": "https://www.bilibili.com/video/BV1oJ411B7TN",
+  "license": "个人学习测试（有版权，音频不进 git）",
+  "ref_key_sharps": -3,
+  "ref_key_name": "Eb major",
+  "ref_ts": "4/4",
+  "pickup": false,
+  "rubato": true,
+  "audio_quality": "bilibili_aac",
+  "clip_start": 0.0,
+  "clip_end": 75.0,
+  "maestro_overlap": false,
+  "ref_bpm": 112.2,
+  "ref_bpm_unit": "quarter",
+  "ref_bpm_basis": "乐谱 PDF 第 1 页 ♩=100；自相关（v4-test-20261123 的 Transkun 转写，bapu.ref_tempo）在先验 100 的 ±25% 内取峰 112.2。不使用 beat_this。"
+}
